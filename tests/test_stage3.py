@@ -86,6 +86,15 @@ class LoadIntegrationTests(unittest.TestCase):
         result = load(self.settings, self.path)
         self.assertEqual(result["status"], "SUCCESS", result)
         self.assertEqual(len(result["tables"]), 13)
+        for table in OUTPUT_TABLES:
+            table_log = json.loads(next((self.root / "logs" / "spartment-load").glob(
+                f"*/{result['run_id']}_{table}.json")).read_text())
+            self.assertEqual(table_log["table_name"], table)
+            self.assertEqual(table_log["records_loaded"], result["tables"][table]["records_loaded"])
+            for key in ("run_id", "batch_id", "transformation_run_id", "status", "load_code_version"):
+                self.assertEqual(table_log[key], result[key])
+            self.assertIsNone(table_log["error_code"])
+            self.assertIsNone(table_log["error_message"])
         self.assertEqual(result["export_status"], "SUCCESS")
         export = Path(result["export_path"])
         manifest = json.loads((export / "manifest.json").read_text())
@@ -131,6 +140,13 @@ class LoadIntegrationTests(unittest.TestCase):
         self.assertEqual(failed["export_status"], "NOT_APPLICABLE")
         self.assertFalse((self.root / "loaded" / "exports" / failed["run_id"]).exists())
         self.assertEqual(failed["error_code"], "22012")
+        for table in OUTPUT_TABLES:
+            table_log = json.loads(next((self.root / "logs" / "spartment-load").glob(
+                f"*/{failed['run_id']}_{table}.json")).read_text())
+            self.assertEqual(table_log["status"], "FAILED")
+            self.assertEqual(table_log["error_code"], "22012")
+            self.assertEqual(table_log["error_message"], failed["error_message"])
+            self.assertEqual(table_log["records_loaded"], 0)
         self.assertEqual(self.counts(), counts)
         self.assertEqual(self.current(), current)
         self.assertTrue(all(t["records_loaded"] == 0 for t in failed["tables"].values()))

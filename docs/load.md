@@ -10,7 +10,7 @@ This document follows all nine sections of the supplied Stage 3 lab. The `supaba
 
 The laptop executes the batch scripts; Supabase hosts the destination. No streaming, micro-batch, new cleaning, re-extraction or business recalculation occurs in Load. A successful connection or isolated test is not evidence that an operational refresh or scheduled run occurred.
 
-**Latest execution (2026-11-24):** extraction passed and transformation `spartment-transform-2026-11-24-2310` was APPROVED under rules version 1.2. After the warehouse migration to contract version 1.1 and explicit user review of PRE-12, load `spartment-load-2026-11-24-231836-c124d823` committed 2,515 analytical rows and exported 13 checksum-verified CSVs plus a manifest. The pre-refresh backup checksum and commit evidence were verified. Earlier held attempts and the 2026-11-13 publication are historical evidence. See [load-verification.md](load-verification.md). Scheduler activation is not claimed.
+**Latest execution (2026-12-02):** extraction passed and transformation `spartment-transform-2026-12-02-1328` was APPROVED under rules version 1.2. After explicit exact-batch user review of PRE-12, load `spartment-load-2026-12-02-134411-2a4e040e` committed 2,519 analytical rows and exported 13 checksum-verified CSVs plus a manifest. Independent read-only verification confirmed all table counts, batch lineage, monetary totals, exports, and the pre-refresh backup checksum. See [the dated execution evidence](pipeline-verification-2026-12-02.md) and [load-verification.md](load-verification.md) for historical attempts. Scheduler activation is not claimed.
 
 ---
 
@@ -262,6 +262,8 @@ Categories are disjoint; a staged then tentatively inserted row counts once. Par
 | export_error_code/message, export_recovery_path | Export failure diagnosis and retained frozen inputs; database publication stays successful |
 
 `warehouse_meta.attempts.report` contains the attempt and per-table details. Accepted batches retain publication evidence/checksum maps in `batches.report`. Final local/attempt records include post-commit confirmation/timing. Keep existing history/schema_contract unchanged.
+
+Each individual table log includes run_id, batch_id, transformation_run_id, load_code_version, and the overall load status and sanitized error_code/error_message alongside its table counts and timings. Error fields are null when the run has no error. Status and errors describe the whole load attempt, including a failure in another table that rolls back this table's writes.
 
 Monitoring uses status/timing/checks; troubleshooting uses error codes/steps; auditing and lineage use upstream IDs/checksums/versions. Recovery uses the durable batch registry to resolve uncertain commits. Local JSON is atomic; generated data/credentials are ignored by Git. Run IDs have timestamp seconds and a random suffix; retries never overwrite old attempts.
 
