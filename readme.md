@@ -11,7 +11,7 @@ Stage 1 extracts the operational tables from the source Supabase app project int
 - [Stage 2: Data Transformation](docs/transformation.md) - transformation specification and output contract
 - [Stage 3: Data Load](docs/load.md) - Supabase destination setup, existing contract, validation, retention, and recovery
 - [Load verification](docs/load-verification.md) - integration evidence and deployment limits
-- [Pipeline verification: 2026-12-02](docs/pipeline-verification-2026-12-02.md) - fresh extraction, transformation, Load dry-run counts, and regression results
+- [Pipeline verification: 2026-12-02](docs/pipeline-verification-2026-12-02.md) - fresh extraction, transformation, verified publication, backup/export checks, and regression results
 - [Supabase compatibility](docs/supabase-compatibility.md) - observed existing schema and non-destructive adapter behavior
 
 ## Layout

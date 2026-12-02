@@ -10,6 +10,7 @@ Times and processing dates use Asia/Manila. This record contains run identifiers
 | Transformation | `spartment-transform-2026-12-02-1328` | APPROVED and released; 2,519 analytical rows across 13 tables |
 | Initial Load dry run | `spartment-load-2026-12-02-133037-045ab4d1` | FAILED before staging because the saved destination connection was rejected |
 | Repeated Load dry run | `spartment-load-2026-12-02-133628-0bb572ca` | DRY_RUN; 2,519 rows staged, all rolled back; no publication |
+| Publication | `spartment-load-2026-12-02-134411-2a4e040e` | SUCCESS / APPROVED / published=true; 2,519 rows committed and 13 CSVs exported |
 
 Batch: `spartment-transform-2026-12-02-1328-b1`. The transformation references the exact extraction above. Its processing period and reference date are `2026-12-02`; its source snapshot window is `2026-12-02T13:27:41.068027+08:00` through `2026-12-02T13:27:49.378282+08:00`.
 
@@ -38,9 +39,28 @@ All critical pre-load checks passed: approved package/lineage/checksums/counts, 
 
 PRE-08 measured database usage at 17,192,627 bytes, a reserve of 29,418,496 bytes, and a configured database budget of 450,000,000 bytes. Local free space was 24,061,865,984 bytes against 110,619,440 bytes required.
 
-PRE-12 warned because no fresh project-bound physical disk-headroom evidence was available and the local free-space ratio was below the configured 20% warning threshold. An exact-batch review or updated evidence is required before publication. No previous batch's warning approval is reused.
+PRE-12 warned because no fresh project-bound physical disk-headroom evidence was available and the local free-space ratio was below the configured 20% warning threshold. The warning required an exact-batch review before publication. No previous batch's warning approval was reused.
 
-The inspected prior publication contained 2,515 rows. The dry run left it in place and generated no successful-load CSV export. Publication is pending warning disposition; this document does not claim a new successful production load.
+The inspected prior publication contained 2,515 rows. The dry run left it in place and generated no successful-load CSV export. The subsequent approved publication replaced it as described below.
+
+## Successful publication and independent verification
+
+The user supplied a fresh dashboard screenshot showing 14% disk usage: database 29 MB, WAL 80 MB, and system 167.1 MB. It did not provide an exact available-disk-byte measurement; no such measurement was invented. The user explicitly approved accepting PRE-12 for this exact 2,519-row batch and publishing with a backup. The approval, reviewer/time/reason, and exact checksum map were recorded in `loaded/_reviews/spartment-transform-2026-12-02-1328-PRE-12.json`. This is not standing approval for future batches. All critical validations remained mandatory.
+
+Load `spartment-load-2026-12-02-134411-2a4e040e` completed SUCCESS / APPROVED / published=true in 183,032 ms. It replaced batch `spartment-transform-2026-11-24-2310-b1`. The loader recorded 51 checks: all critical checks passed, PRE-12 remained visible with its accepted review, and the overall post-load result was PASS. Each table's committed count equals its Received count in the table above, for a total of 2,519 rows and zero Load rejects.
+
+Before replacement, the loader downloaded a custom-format backup to `backups/spartment-warehouse/spartment-load-2026-12-02-134411-2a4e040e.dump`, with its checksum/readability manifest. Its archive readability check passed. The new publication produced 13 analytical CSVs and `manifest.json` under `loaded/exports/spartment-load-2026-12-02-134411-2a4e040e/`.
+
+An independent verification used a read-only repeatable-read database transaction and local artifact checks. It confirmed:
+
+- The current-batch pointer and registry identify this exact batch and load run, with the expected input checksums.
+- All 13 target row counts match the approved package; every target row has the new batch ID.
+- All reported monetary totals equal the approved input totals, including billing total 567,896.00, paid amount 409,614.00, balance 158,282.00, and payment amount 409,614.00.
+- All 13 exports have the expected headers, row counts, and SHA-256 hashes matching the approved input and manifest.
+- The pre-refresh backup's SHA-256 matches its manifest.
+- All 13 table logs contain the matching run/batch/transformation identifiers, code version, SUCCESS status, and null error fields.
+
+The verification made zero warehouse writes. Its sanitized result is retained at `loaded/_verification/spartment-load-2026-12-02-134411-2a4e040e.json`. The individual live backup was verified for readability and integrity; restoration was tested separately in the disposable regression databases, not by restoring over the live warehouse.
 
 ## Regression checks
 
@@ -62,6 +82,8 @@ Existing success and forced-rollback tests now verify that individual table logs
 - `logs/spartment-transformation/2026-12-02/spartment-transform-2026-12-02-1328.json`
 - `loaded/_handover/spartment-load-2026-12-02-133037-045ab4d1.json`
 - `loaded/_handover/spartment-load-2026-12-02-133628-0bb572ca.json`
+- `loaded/_handover/spartment-load-2026-12-02-134411-2a4e040e.json`
+- `loaded/_verification/spartment-load-2026-12-02-134411-2a4e040e.json`
 - `logs/spartment-load/2026-12-02/` for the run summaries and individual table logs
 
 Generated datasets, credentials, and detailed execution artifacts remain ignored by Git. This summary is suitable for repository review. Scheduling is not activated or claimed as demonstrated. GitHub issue acceptance criteria, issue-to-commit links, and closure could not be verified through the available unauthenticated access; no issue associations or closures are invented.

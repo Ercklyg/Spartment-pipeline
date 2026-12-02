@@ -10,7 +10,7 @@ This document follows all nine sections of the supplied Stage 3 lab. The `supaba
 
 The laptop executes the batch scripts; Supabase hosts the destination. No streaming, micro-batch, new cleaning, re-extraction or business recalculation occurs in Load. A successful connection or isolated test is not evidence that an operational refresh or scheduled run occurred.
 
-**Latest execution (2026-11-24):** extraction passed and transformation `spartment-transform-2026-11-24-2310` was APPROVED under rules version 1.2. After the warehouse migration to contract version 1.1 and explicit user review of PRE-12, load `spartment-load-2026-11-24-231836-c124d823` committed 2,515 analytical rows and exported 13 checksum-verified CSVs plus a manifest. The pre-refresh backup checksum and commit evidence were verified. Earlier held attempts and the 2026-11-13 publication are historical evidence. See [load-verification.md](load-verification.md). Scheduler activation is not claimed.
+**Latest execution (2026-12-02):** extraction passed and transformation `spartment-transform-2026-12-02-1328` was APPROVED under rules version 1.2. After explicit exact-batch user review of PRE-12, load `spartment-load-2026-12-02-134411-2a4e040e` committed 2,519 analytical rows and exported 13 checksum-verified CSVs plus a manifest. Independent read-only verification confirmed all table counts, batch lineage, monetary totals, exports, and the pre-refresh backup checksum. See [the dated execution evidence](pipeline-verification-2026-12-02.md) and [load-verification.md](load-verification.md) for historical attempts. Scheduler activation is not claimed.
 
 ---
 
