@@ -291,8 +291,12 @@ def load(settings: Settings, handover: Path, *, dry_run: bool = False,
             persist()
             if result["status"] != "RUNNING":
                 atomic_json(completion_path, result)
+            table_context = {key: result.get(key) for key in (
+                "run_id", "batch_id", "transformation_run_id", "status",
+                "error_code", "error_message", "load_code_version")}
             for table, detail in result["tables"].items():
-                atomic_json(log_path.with_name(f"{run_id}_{table}.json"), {"run_id": run_id, "table_name": table, **detail})
+                atomic_json(log_path.with_name(f"{run_id}_{table}.json"),
+                            {**table_context, "table_name": table, **detail})
         finally:
             if conn and not conn.closed:
                 try:

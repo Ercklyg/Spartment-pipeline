@@ -2,7 +2,7 @@
 
 This record distinguishes isolated implementation verification from deployment into the user's Supabase warehouse. The initial synthetic demonstration used no operational tenant data; later sections separately record the real-source extraction, validation and publication.
 
-> **Current status (2026-11-24):** load `spartment-load-2026-11-24-231836-c124d823` completed SUCCESS / APPROVED / published=true after explicit user review of PRE-12. It committed 2,515 rows and generated 13 verified CSVs plus a manifest. Earlier holds and the 2026-11-13 publication are historical evidence. Scheduling remains inactive/unverified.
+> **Current verification (2026-12-02):** fresh extraction and transformation are APPROVED. Load dry run `spartment-load-2026-12-02-133628-0bb572ca` staged all 2,519 rows and rolled back; all critical pre-load checks passed, with PRE-12 awaiting warning disposition. The complete regression suite passed 63/63 after the table-log improvements. See [the dated execution evidence](pipeline-verification-2026-12-02.md). No new publication or active scheduling is claimed. Sections below preserve historical November evidence.
 
 ## Attempts and Successful Publication: 2026-11-24
 

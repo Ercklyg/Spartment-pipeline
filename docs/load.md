@@ -263,6 +263,8 @@ Categories are disjoint; a staged then tentatively inserted row counts once. Par
 
 `warehouse_meta.attempts.report` contains the attempt and per-table details. Accepted batches retain publication evidence/checksum maps in `batches.report`. Final local/attempt records include post-commit confirmation/timing. Keep existing history/schema_contract unchanged.
 
+Each individual table log includes run_id, batch_id, transformation_run_id, load_code_version, and the overall load status and sanitized error_code/error_message alongside its table counts and timings. Error fields are null when the run has no error. Status and errors describe the whole load attempt, including a failure in another table that rolls back this table's writes.
+
 Monitoring uses status/timing/checks; troubleshooting uses error codes/steps; auditing and lineage use upstream IDs/checksums/versions. Recovery uses the durable batch registry to resolve uncertain commits. Local JSON is atomic; generated data/credentials are ignored by Git. Run IDs have timestamp seconds and a random suffix; retries never overwrite old attempts.
 
 ---
