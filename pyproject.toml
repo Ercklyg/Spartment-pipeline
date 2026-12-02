@@ -12,6 +12,7 @@ dependencies = []
 [project.optional-dependencies]
 airflow = ["apache-airflow>=2.7"]
 load = ["psycopg[binary]>=3.2,<4", "tzdata; sys_platform == 'win32'"]
+dashboard = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "psycopg[binary]>=3.2,<4", "psycopg-pool>=3.2,<4", "httpx>=0.27,<1", "tzdata; sys_platform == 'win32'"]
 
 [project.scripts]
 spartment-extract = "spartment.stage1_extract.cli:main"
@@ -20,6 +21,7 @@ spartment-transform-retain = "spartment.stage2_transform.retention:main"
 spartment-retain = "spartment.common.retention:main"
 spartment-load = "spartment.stage3_load.cli:main"
 spartment-load-retain = "spartment.stage3_load.retention:main"
+spartment-dashboard = "spartment.dashboard.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
