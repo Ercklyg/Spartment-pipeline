@@ -158,7 +158,7 @@ Idempotency is achieved by three properties:
 
 ## 2. Data Profiling and Issue Identification
 
-The issues below are **representative estimates** derived from the Stage 1 contract and the observed database constraints. Percentages are **estimates to be confirmed against the first real staged batch** and must be replaced with actual profiling counts at that time.
+The table below preserves the **design-time scenarios and estimates** used to plan the cleaning rules. Its percentages are not measured results. The measured baseline for the approved 2026-12-02 batch follows the table and supersedes those estimates for that batch.
 
 | # | Table | Column | Issue Type | Example | Affected (est.) | Planned Treatment |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,41 @@ The issues below are **representative estimates** derived from the Stage 1 contr
 - Counts must be reproducible for the same batch.
 - Counts are recorded in the run log as `profile_<table>_<issue>_count`.
 - Every cleaning rule in Section 3 must trace to at least one profiled issue. A rule with no issue behind it must be removed or justified.
-- The percentages above are estimates. They must be replaced by measured counts on the first production run before this document is treated as a measured baseline.
+- Keep estimates distinct from measured counts. Record the run ID and population for each measured baseline; do not apply one batch's rates to later batches without profiling them.
+
+### Measured baseline: 2026-12-02
+
+Transformation `spartment-transform-2026-12-02-1328`, from extraction `spartment-extract-2026-12-02-1327`, read 1,329 source rows, produced 2,519 analytical rows across 13 tables, rejected zero rows, and was APPROVED. The different input/output totals reflect the analytical model, including generated calendar rows; they do not represent lost or duplicated source rows. Publication and reconciliation evidence is in [the dated verification](pipeline-verification-2026-12-02.md).
+
+The counts below come from `profile_counts` in `logs/spartment-transformation/2026-12-02/spartment-transform-2026-12-02-1328.json`. They are pre-cleaning observations, not rejection counts. Where one issue covers several source tables, the displayed count sums their recorded counters; a source row can contribute to more than one issue. Do not sum issue counts to obtain a unique affected-row total.
+
+| Profile | Measured count | Interpretation |
+| --- | ---: | --- |
+| P-01 | 0 | Whitespace observations across all source tables |
+| P-02 | 3 | Missing profile phones, among 34 profile rows |
+| P-03 | 0 | Email case observations across assignments and inquiries |
+| P-04 | 0 | Missing or non-numeric assignment phones |
+| P-05 | 0 | Room sizes outside the configured bounds |
+| P-06 | 33 | Room status values requiring canonical mapping |
+| P-07 | 34 | Profile role values requiring canonical mapping |
+| P-08 | 31 | Lease status values requiring canonical mapping |
+| P-09 | 31 | Assignment status values requiring canonical mapping |
+| P-10 | 308 | Bill status values requiring canonical mapping |
+| P-11 | 308 | Bill-type values requiring canonical mapping |
+| P-12 | 0 | Negative or unparseable billing components |
+| P-13 | 0 | Due dates before billing periods |
+| P-14 | 0 | Inverted tenancy dates across leases and assignments |
+| P-15 | 0 | Negative or unparseable payment amounts |
+| P-16 | 0 | Payment duplicate observations |
+| P-17 | 0 | Future-dated payments relative to the batch reference date |
+| P-18 | 0 | Unresolved non-null source references |
+| P-19 | 154 | Rows with monitored optional blanks across source tables |
+| P-20 | 0 | Invalid JSON-object observations in corrections and occupancy events |
+| P-21 | 4 | Inquiry/request rows requiring canonical code mapping |
+| P-22 | 0 | Rooms with a non-null missing building reference |
+| P-23 | 0 | Bills with a non-null missing lease reference |
+
+Canonical code mapping includes expected source values such as lowercase operational codes; a mapping observation does not mean an invalid business value. P-19 includes 3 profiles, 31 assignments, 4 occupancy events, 2 inquiries, 113 payments, and 1 room. It monitors optional blanks such as phone, lease end, new lease, reference note, and description; it is not an orphan count or an automatic quality failure. Eligibility-aware optional-null validation is evaluated separately.
 
 ---
 

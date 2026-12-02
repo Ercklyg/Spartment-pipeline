@@ -38,18 +38,22 @@ Stage 3 consumes Stage 2's public output contract and approved CSV handover. It 
 
 ## Setup
 
+Use Python 3.11 or later. Stage 3 also needs PostgreSQL client tools (`pg_dump` and `pg_restore`) for pre-refresh backups. For Windows virtual-environment commands, follow [Run the pipeline](docs/run-pipeline.md#1-prepare-the-environment).
+
 ```bash
-pip install -e .
-cp .env.example .env      # then fill in SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
+python -m pip install -e ".[load]"
+test -f .env || cp .env.example .env
 ```
 
-The `.env` file lives at the repository root and is excluded from version control. Stage 1 uses the original app project's API URL/service-role key. Stage 3 uses the destination warehouse's PostgreSQL DSNs; the managed owner login provisions a separate restricted runtime role. Keep source and destination credentials distinct.
+The Bash commands above preserve an existing `.env`. Configure `.env` using the placeholders in `.env.example`: Stage 1 needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; Stage 3 needs `SPARTMENT_LOAD_DSN`, the owner connection for setup/backups, and `SPARTMENT_PG_BIN` when client tools are not on PATH. The file lives at the repository root and is excluded from version control. Keep source API credentials and destination database credentials distinct. Follow [Load setup](docs/load.md#101-supabase-configuration) when provisioning a new restricted runtime role.
 
 If the console scripts are not on your PATH, use the module form:
 
 ```bash
 python -m spartment.stage1_extract.cli
 python -m spartment.stage2_transform.cli
+python -m spartment.stage3_load.cli inspect
+python -m spartment.stage3_load.cli run --handover PATH --dry-run
 python -m spartment.stage2_transform.retention
 python -m spartment.common.retention
 ```
@@ -116,6 +120,16 @@ Stage 2:
 | 3 | Unusable parent, input error, or schema drift |
 | 5 | `MANUAL REVIEW` held |
 
+Stage 3:
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success, already-loaded no-op, dry run, or inspection; check `export_status` separately |
+| 1 | Failed execution |
+| 2 | Configuration or argument error |
+| 5 | Load warning held for review |
+| 6 | Unknown commit; reconcile before replaying |
+
 ## Output
 
 Stage 1:
@@ -138,13 +152,26 @@ logs/spartment-transformation/<run_date>/<run_id>.json          run summary
 quarantine/transformation/<run_date>/<table>_rejected.csv       rejected records
 ```
 
-Run ids are `spartment-extract-<date>-<HHMM>` and `spartment-transform-<date>-<HHMM>`, with a counter suffix if the same minute is reused, so run logs are not overwritten. Transformed datasets are intentionally idempotent by `run_date`.
+Stage 3:
+
+```
+logs/spartment-load/<run_date>/<load_run_id>.json                 run summary
+logs/spartment-load/<run_date>/<load_run_id>_<table>.json         individual table log
+loaded/_handover/<load_run_id>.json                              completion record
+loaded/exports/<load_run_id>/<table>.csv                         successful-load export
+loaded/exports/<load_run_id>/manifest.json                       export counts and checksums
+backups/spartment-warehouse/<load_run_id>.dump                    pre-refresh backup
+```
+
+Run IDs are `spartment-extract-<date>-<HHMM>` and `spartment-transform-<date>-<HHMM>`, with a counter suffix if the same minute is reused, so run logs are not overwritten. Load IDs are `spartment-load-<date>-<HHMMSS>-<random_suffix>`. Transformed datasets are intentionally idempotent by `run_date`; Load freezes and verifies the exact approved input before staging. Exports are created only after a new successful publication, and backups are required when replacing a registered snapshot.
 
 ## Schedule
 
-The Airflow DAG `spartment_daily_extraction` runs at 01:00 Asia/Manila daily with 3 retries and exponential backoff. Tasks: `extract_and_validate` -> `acceptance_gate` -> `retain`. Credentials come from the Airflow connection `spartment_postgres`.
+The schedules below are configured in code. They have not been activated or verified as scheduled executions in this workspace; manual pipeline execution is documented in the [dated verification](docs/pipeline-verification-2026-12-02.md).
 
-The Airflow DAG `spartment_daily_transformation` runs at 02:00 Asia/Manila daily. Tasks: `transform_and_validate` -> `acceptance_gate` -> `retain`. Only transformation read/parse failures retry (3 retries, 5-minute exponential backoff); schema/data defects fail immediately. The acceptance gate runs after a successful transformation, resolves the parent Stage 1 run from the DAG logical date, holds promotion when the decision is `MANUAL REVIEW`, and fails the DAG for rejected batches. The retention task runs regardless of upstream failure.
+The optional Airflow DAG `spartment_daily_extraction` is configured for 01:00 Asia/Manila daily with 3 retries and exponential backoff. Tasks: `extract_and_validate` -> `acceptance_gate` -> `retain`. Credentials come from the Airflow connection `spartment_postgres`.
+
+The optional Airflow DAG `spartment_daily_transformation` is configured for 02:00 Asia/Manila daily. Tasks: `transform_and_validate` -> `acceptance_gate` -> `retain`. Only transformation read/parse failures retry (3 retries, 5-minute exponential backoff); schema/data defects fail immediately. The acceptance gate runs after a successful transformation, resolves the parent Stage 1 run from the DAG logical date, holds promotion when the decision is `MANUAL REVIEW`, and fails the DAG for rejected batches. The retention task runs regardless of upstream failure.
 
 Stage 3's optional Airflow DAG `spartment_daily_load` runs at 03:00 Asia/Manila and waits for approved transformation evidence for the logical date. It enforces approval again before publication; a Stage 2 manual-release flag cannot bypass the Load approval gate.
 
