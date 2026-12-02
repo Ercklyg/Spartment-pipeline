@@ -6,6 +6,7 @@ Stage 1 extracts the operational tables from the source Supabase app project int
 
 ## Documentation
 
+- [Analytics dashboard](docs/dashboard.md) - local property KPIs, charts, and an explorer for all 13 loaded datasets
 - [Run the pipeline](docs/run-pipeline.md) - copyable PowerShell commands for setup, all three stages, verification, and recovery
 - [Stage 1: Data Extraction](docs/extraction.md) - extraction specification, data contract, and operations runbook
 - [Stage 2: Data Transformation](docs/transformation.md) - transformation specification and output contract
