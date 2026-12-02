@@ -34,8 +34,8 @@ PostgREST was selected over a direct `psycopg` connection deliberately. It avoid
 
 | Item | Description |
 | --- | --- |
-| **Extraction tool** | Python 3.13, standard library only. No third party runtime dependency. |
-| **Orchestration tool** | Apache Airflow 2.7 or later |
+| **Extraction tool** | Python 3.11 or later, matching `pyproject.toml`; extraction uses the standard library. Install `tzdata` on Windows if system timezone data is unavailable; the project Load extra includes it. |
+| **Orchestration tool** | Optional Apache Airflow 2.7 or later; the Windows sequential runner supports manual execution and Task Scheduler. Configured schedules are not evidence of active scheduling. |
 | **Extraction type** | Scheduled batch |
 | **Extraction mode** | Full extraction. Incremental is not enabled, see 1.3. |
 | **Read mechanism** | PostgREST with `Prefer: count=exact` and `Range` pagination ordered by `id` |

@@ -86,4 +86,6 @@ Existing success and forced-rollback tests now verify that individual table logs
 - `loaded/_verification/spartment-load-2026-12-02-134411-2a4e040e.json`
 - `logs/spartment-load/2026-12-02/` for the run summaries and individual table logs
 
-Generated datasets, credentials, and detailed execution artifacts remain ignored by Git. This summary is suitable for repository review. Scheduling is not activated or claimed as demonstrated. GitHub issue acceptance criteria, issue-to-commit links, and closure could not be verified through the available unauthenticated access; no issue associations or closures are invented.
+Generated datasets, credentials, and detailed execution artifacts remain ignored by Git. This summary is suitable for repository review. Scheduling is not activated or claimed as demonstrated.
+
+At execution time, GitHub issue details were unavailable. A later repository audit confirmed that issues [#2](https://github.com/Ercklyg/Spartment-pipeline/issues/2), [#8](https://github.com/Ercklyg/Spartment-pipeline/issues/8), and [#10](https://github.com/Ercklyg/Spartment-pipeline/issues/10) exist and are closed. Their timelines contain connection events; this observation does not establish complete requirement-to-file traceability. Issue descriptions, checklists, and pull-request metadata were not changed by the documentation cleanup.
